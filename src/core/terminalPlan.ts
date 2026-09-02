@@ -20,7 +20,7 @@ export type TerminalPlan = {
     shellPath: string
     shellArgs: string[]
     location: { viewColumn: EditorViewColumn; preserveFocus: false }
-    isTransient: true
+    isTransient: false
     hideFromUser: true
     strictEnv: true
     env: Record<string, string>
@@ -43,7 +43,7 @@ export function planGrokTerminal(input: TerminalPlanInput): TerminalPlan {
         shellPath: input.grokPath,
         shellArgs,
         location: { viewColumn, preserveFocus: false },
-        isTransient: true,
+        isTransient: false,
         hideFromUser: true,
         strictEnv: true,
         env: buildGrokTerminalEnv(input.env),

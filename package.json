@@ -2,7 +2,7 @@
     "name": "grok-in-editor",
     "displayName": "Grok in Editor",
     "description": "Open the Grok TUI as an editor tab next to your files. Fix, explain, or improve code from the lightbulb.",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "publisher": "thijssimonis",
     "author": {
         "name": "Thijs Simonis",

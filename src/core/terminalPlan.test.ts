@@ -3,7 +3,7 @@ import { describe, it } from 'node:test'
 import { planGrokTerminal } from './terminalPlan'
 
 describe('terminalPlan', () => {
-    it('opens a new Grok tab in the active editor group each time', () => {
+    it('opens a new Grok tab in the active editor group and keeps it across reload', () => {
         const plan = planGrokTerminal({
             mode: 'open',
             grokPath: '/Users/dev/.grok/bin/grok',
@@ -19,7 +19,7 @@ describe('terminalPlan', () => {
         assert.equal(plan.shellPath, '/Users/dev/.grok/bin/grok')
         assert.deepEqual(plan.shellArgs, [])
         assert.equal(plan.cwd, '/proj')
-        assert.equal(plan.isTransient, true)
+        assert.equal(plan.isTransient, false)
         assert.equal(plan.hideFromUser, true)
         assert.equal(plan.strictEnv, true)
         assert.equal(plan.env.HOME, '/Users/dev')
