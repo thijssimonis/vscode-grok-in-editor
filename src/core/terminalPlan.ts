@@ -26,11 +26,11 @@ export type TerminalPlan = {
     env: Record<string, string>
 }
 
-const FORBIDDEN_ARGS = new Set(['-p', '--single', '--always-approve', '--yolo'])
+const FORBIDDEN_ARGS: Set<string> = new Set(['-p', '--single', '--always-approve', '--yolo'])
 
 export function planGrokTerminal(input: TerminalPlanInput): TerminalPlan {
-    const extraArgs = (input.extraArgs ?? []).filter(arg => !FORBIDDEN_ARGS.has(arg))
-    const shellArgs = [...extraArgs]
+    const extraArgs: string[] = (input.extraArgs ?? []).filter((arg: string): boolean => !FORBIDDEN_ARGS.has(arg))
+    const shellArgs: string[] = [...extraArgs]
     if (input.mode === 'action' && input.prompt) {
         shellArgs.push(input.prompt)
     }

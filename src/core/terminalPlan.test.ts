@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { planGrokTerminal } from './terminalPlan'
+import { planGrokTerminal, type TerminalPlan } from './terminalPlan'
 
 describe('terminalPlan', () => {
     it('opens a new Grok tab in the active editor group and keeps it across reload', () => {
-        const plan = planGrokTerminal({
+        const plan: TerminalPlan = planGrokTerminal({
             mode: 'open',
             grokPath: '/Users/dev/.grok/bin/grok',
             cwd: '/proj',
@@ -30,7 +30,7 @@ describe('terminalPlan', () => {
     })
 
     it('opens a new action tab with extra args before the prompt', () => {
-        const plan = planGrokTerminal({
+        const plan: TerminalPlan = planGrokTerminal({
             mode: 'action',
             grokPath: '/usr/bin/grok',
             cwd: '/proj',

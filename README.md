@@ -24,12 +24,12 @@ If VS Code was launched from the Dock or Finder and cannot see `grok`, either ad
 
 ## Usage
 
-| Command | What it does |
-| --- | --- |
-| **Grok: Open in Editor** | Opens Grok as an editor tab and starts the TUI. A second run opens another Grok tab. |
-| **Grok: Fix Code** | Saves, then opens a new Grok tab asked to fix the current file, any squiggles, and the selected (or nearby) code. |
-| **Grok: Explain Code** | Same, but asks Grok to explain the selected (or nearby) code. |
-| **Grok: Improve Code** | Same, but asks Grok to improve the selected (or nearby) code. |
+| Command                  | What it does                                                                                                      |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| **Grok: Open in Editor** | Opens Grok as an editor tab and starts the TUI. A second run opens another Grok tab.                              |
+| **Grok: Fix Code**       | Saves, then opens a new Grok tab asked to fix the current file, any squiggles, and the selected (or nearby) code. |
+| **Grok: Explain Code**   | Same, but asks Grok to explain the selected (or nearby) code.                                                     |
+| **Grok: Improve Code**   | Same, but asks Grok to improve the selected (or nearby) code.                                                     |
 
 Also available from:
 
@@ -39,11 +39,11 @@ Also available from:
 
 ## Settings
 
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `grok.cliPath` | `""` | Absolute path to the `grok` binary. Empty means: `PATH`, then `~/.grok/bin/grok`. |
-| `grok.fixViewColumn` | `"active"` | `"active"` keeps the Fix tab in the same group; `"beside"` splits. |
-| `grok.extraArgs` | `[]` | Extra CLI args before the optional prompt (for example `["--minimal"]`). `-p` / `--single` / `--always-approve` are ignored. |
+| Setting              | Default    | Meaning                                                                                                                      |
+| -------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `grok.cliPath`       | `""`       | Absolute path to the `grok` binary. Empty means: `PATH`, then `~/.grok/bin/grok`.                                            |
+| `grok.fixViewColumn` | `"active"` | `"active"` keeps the Fix tab in the same group; `"beside"` splits.                                                           |
+| `grok.extraArgs`     | `[]`       | Extra CLI args before the optional prompt (for example `["--minimal"]`). `-p` / `--single` / `--always-approve` are ignored. |
 
 ## How it launches Grok
 

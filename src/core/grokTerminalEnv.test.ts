@@ -4,7 +4,7 @@ import { buildGrokTerminalEnv } from './grokTerminalEnv'
 
 describe('buildGrokTerminalEnv', () => {
     it('drops venv, conda, and direnv activation vars but keeps PATH and HOME', () => {
-        const env = buildGrokTerminalEnv({
+        const env: Record<string, string> = buildGrokTerminalEnv({
             HOME: '/Users/dev',
             PATH: '/proj/.venv/bin:/usr/bin',
             VIRTUAL_ENV: '/proj/.venv',
@@ -41,7 +41,7 @@ describe('buildGrokTerminalEnv', () => {
     })
 
     it('skips undefined values', () => {
-        const env = buildGrokTerminalEnv({
+        const env: Record<string, string> = buildGrokTerminalEnv({
             HOME: '/Users/dev',
             EMPTY: undefined,
         })

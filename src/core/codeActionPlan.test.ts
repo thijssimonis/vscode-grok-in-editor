@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { planCodeActions } from './codeActionPlan'
+import { planCodeActions, type PlannedCodeAction } from './codeActionPlan'
 
 describe('codeActionPlan', () => {
     it('offers Fix with Grok as a non-preferred Quick Fix when diagnostics exist', () => {
-        const actions = planCodeActions([{ severity: 'error', message: 'boom', startLine: 1, startCharacter: 1 }])
+        const actions: PlannedCodeAction[] = planCodeActions([
+            { severity: 'error', message: 'boom', startLine: 1, startCharacter: 1 },
+        ])
         assert.deepEqual(actions, [
             {
                 title: 'Fix with Grok',

@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import path from 'node:path'
 import { describe, it } from 'node:test'
-import { resolveGrokPath } from './resolveGrokPath'
+import { resolveGrokPath, type ResolveGrokPathResult } from './resolveGrokPath'
 
 describe('resolveGrokPath', () => {
     it('uses cliPath when that file exists', () => {
-        const result = resolveGrokPath({
+        const result: ResolveGrokPathResult = resolveGrokPath({
             cliPath: '/opt/custom/grok',
-            fileExists: p => p === '/opt/custom/grok',
+            fileExists: (p: string): boolean => p === '/opt/custom/grok',
             pathEnv: '',
             homeDir: '/home/dev',
             platform: 'darwin',
@@ -16,10 +16,10 @@ describe('resolveGrokPath', () => {
     })
 
     it('skips a missing cliPath and finds grok on PATH', () => {
-        const grokOnPath = path.join('/usr/local/bin', 'grok')
-        const result = resolveGrokPath({
+        const grokOnPath: string = path.join('/usr/local/bin', 'grok')
+        const result: ResolveGrokPathResult = resolveGrokPath({
             cliPath: '/missing/grok',
-            fileExists: p => p === grokOnPath,
+            fileExists: (p: string): boolean => p === grokOnPath,
             pathEnv: '/usr/local/bin:/usr/bin',
             homeDir: '/home/dev',
             platform: 'linux',
@@ -28,9 +28,9 @@ describe('resolveGrokPath', () => {
     })
 
     it('falls back to ~/.grok/bin/grok when PATH has no grok', () => {
-        const homeGrok = path.join('/home/dev', '.grok', 'bin', 'grok')
-        const result = resolveGrokPath({
-            fileExists: p => p === homeGrok,
+        const homeGrok: string = path.join('/home/dev', '.grok', 'bin', 'grok')
+        const result: ResolveGrokPathResult = resolveGrokPath({
+            fileExists: (p: string): boolean => p === homeGrok,
             pathEnv: '/usr/bin',
             homeDir: '/home/dev',
             platform: 'darwin',
@@ -39,9 +39,9 @@ describe('resolveGrokPath', () => {
     })
 
     it('looks for grok.exe on Windows', () => {
-        const homeGrok = path.win32.join('C:\\Users\\dev', '.grok', 'bin', 'grok.exe')
-        const result = resolveGrokPath({
-            fileExists: p => p === homeGrok,
+        const homeGrok: string = path.win32.join('C:\\Users\\dev', '.grok', 'bin', 'grok.exe')
+        const result: ResolveGrokPathResult = resolveGrokPath({
+            fileExists: (p: string): boolean => p === homeGrok,
             pathEnv: 'C:\\Windows\\System32',
             homeDir: 'C:\\Users\\dev',
             platform: 'win32',
@@ -52,9 +52,9 @@ describe('resolveGrokPath', () => {
     })
 
     it('returns not found with the paths it tried', () => {
-        const result = resolveGrokPath({
+        const result: ResolveGrokPathResult = resolveGrokPath({
             cliPath: '  ',
-            fileExists: () => false,
+            fileExists: (): boolean => false,
             pathEnv: '/usr/bin',
             homeDir: '/home/dev',
             platform: 'darwin',

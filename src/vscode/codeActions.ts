@@ -1,21 +1,28 @@
-import * as vscode from 'vscode'
-import { planCodeActions, severityFromValue, type FixPayload } from '../core/codeActionPlan'
+import {
+    CodeAction,
+    CodeActionKind,
+    type CodeActionContext,
+    type CodeActionProvider,
+    type Diagnostic,
+    type Range,
+    type TextDocument,
+} from 'vscode'
+import type { DiagnosticInput } from '../core/buildFixPrompt'
+import { planCodeActions, severityFromValue, type FixPayload, type PlannedCodeAction } from '../core/codeActionPlan'
 
-export class GrokCodeActionProvider implements vscode.CodeActionProvider {
-    provideCodeActions(
-        document: vscode.TextDocument,
-        range: vscode.Range,
-        context: vscode.CodeActionContext
-    ): vscode.CodeAction[] {
-        const diagnostics = context.diagnostics.map(diagnostic => ({
-            severity: severityFromValue(diagnostic.severity),
-            message: diagnostic.message,
-            startLine: diagnostic.range.start.line + 1,
-            startCharacter: diagnostic.range.start.character + 1,
-        }))
+export class GrokCodeActionProvider implements CodeActionProvider {
+    provideCodeActions(document: TextDocument, range: Range, context: CodeActionContext): CodeAction[] {
+        const diagnostics: DiagnosticInput[] = context.diagnostics.map(
+            (diagnostic: Diagnostic): DiagnosticInput => ({
+                severity: severityFromValue(diagnostic.severity),
+                message: diagnostic.message,
+                startLine: diagnostic.range.start.line + 1,
+                startCharacter: diagnostic.range.start.character + 1,
+            })
+        )
 
-        return planCodeActions(diagnostics).map(planned => {
-            const action = new vscode.CodeAction(planned.title, vscode.CodeActionKind.QuickFix)
+        return planCodeActions(diagnostics).map((planned: PlannedCodeAction): CodeAction => {
+            const action: CodeAction = new CodeAction(planned.title, CodeActionKind.QuickFix)
             action.isPreferred = planned.isPreferred
             const payload: FixPayload = {
                 uri: document.uri.toString(),

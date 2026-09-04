@@ -1,4 +1,4 @@
-const ACTIVATION_ENV_KEYS = new Set([
+const ACTIVATION_ENV_KEYS: Set<string> = new Set([
     'VIRTUAL_ENV',
     'VIRTUAL_ENV_PROMPT',
     'CONDA_DEFAULT_ENV',
@@ -42,7 +42,8 @@ function isActivationEnvKey(key: string): boolean {
 
 export function buildGrokTerminalEnv(source: NodeJS.Dict<string> = process.env): Record<string, string> {
     const env: Record<string, string> = {}
-    for (const [key, value] of Object.entries(source)) {
+    for (const key of Object.keys(source)) {
+        const value: string | undefined = source[key]
         if (typeof value !== 'string' || isActivationEnvKey(key)) {
             continue
         }

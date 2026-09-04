@@ -2,11 +2,11 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { buildActionPrompt } from './buildFixPrompt'
 
-const sampleSource = ['function add(a, b) {', '  return a - b;', '}', '', 'export { add };'].join('\n')
+const sampleSource: string = ['function add(a, b) {', '  return a - b;', '}', '', 'export { add };'].join('\n')
 
 describe('buildActionPrompt', () => {
     it('includes path, language, diagnostics, and numbered snippet', () => {
-        const prompt = buildActionPrompt({
+        const prompt: string = buildActionPrompt({
             action: 'fix',
             filePath: 'src/math.ts',
             languageId: 'typescript',
@@ -31,7 +31,7 @@ describe('buildActionPrompt', () => {
     })
 
     it('uses the selection as the snippet when one is provided', () => {
-        const prompt = buildActionPrompt({
+        const prompt: string = buildActionPrompt({
             action: 'fix',
             filePath: 'src/math.ts',
             languageId: 'typescript',
@@ -46,8 +46,8 @@ describe('buildActionPrompt', () => {
     })
 
     it('windows the snippet around the first diagnostic when there is no selection', () => {
-        const lines = Array.from({ length: 200 }, (_, i) => `line ${i + 1}`)
-        const prompt = buildActionPrompt({
+        const lines: string[] = Array.from({ length: 200 }, (_: unknown, i: number): string => `line ${i + 1}`)
+        const prompt: string = buildActionPrompt({
             action: 'fix',
             filePath: 'big.ts',
             languageId: 'typescript',
@@ -68,8 +68,8 @@ describe('buildActionPrompt', () => {
     })
 
     it('truncates a huge snippet and says so', () => {
-        const huge = 'x'.repeat(20_000)
-        const prompt = buildActionPrompt({
+        const huge: string = 'x'.repeat(20_000)
+        const prompt: string = buildActionPrompt({
             action: 'fix',
             filePath: 'huge.txt',
             languageId: 'plaintext',
@@ -83,7 +83,7 @@ describe('buildActionPrompt', () => {
     })
 
     it('asks Grok to explain the selected code without applying a fix', () => {
-        const prompt = buildActionPrompt({
+        const prompt: string = buildActionPrompt({
             action: 'explain',
             filePath: 'src/math.ts',
             languageId: 'typescript',
@@ -100,7 +100,7 @@ describe('buildActionPrompt', () => {
     })
 
     it('asks Grok to improve the selected code', () => {
-        const prompt = buildActionPrompt({
+        const prompt: string = buildActionPrompt({
             action: 'improve',
             filePath: 'src/math.ts',
             languageId: 'typescript',

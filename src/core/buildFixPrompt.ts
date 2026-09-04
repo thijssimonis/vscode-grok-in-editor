@@ -26,17 +26,32 @@ export type BuildActionPromptInput = {
 
 export type BuildFixPromptInput = Omit<BuildActionPromptInput, 'action'> & { action?: GrokAction }
 
-const DEFAULT_MAX_SNIPPET_CHARS = 8000
-const WINDOW_RADIUS = 40
+type ActionCopy = {
+    intro: string
+    outro: string[]
+}
+
+type SnippetRange = {
+    start: number
+    end: number
+}
+
+type FormattedSnippet = {
+    text: string
+    truncated: boolean
+}
+
+const DEFAULT_MAX_SNIPPET_CHARS: number = 8000
+const WINDOW_RADIUS: number = 40
 
 export function buildActionPrompt(input: BuildActionPromptInput): string {
-    const maxSnippetChars = input.maxSnippetChars ?? DEFAULT_MAX_SNIPPET_CHARS
-    const lines = splitLines(input.source)
-    const { start, end } = snippetRange(lines.length, input.selection, input.diagnostics)
-    const { text: snippet, truncated } = formatSnippet(lines, start, end, maxSnippetChars)
-    const copy = actionCopy(input.action, input.diagnostics.length > 0)
+    const maxSnippetChars: number = input.maxSnippetChars ?? DEFAULT_MAX_SNIPPET_CHARS
+    const lines: string[] = splitLines(input.source)
+    const { start, end }: SnippetRange = snippetRange(lines.length, input.selection, input.diagnostics)
+    const { text: snippet, truncated }: FormattedSnippet = formatSnippet(lines, start, end, maxSnippetChars)
+    const copy: ActionCopy = actionCopy(input.action, input.diagnostics.length > 0)
 
-    const parts = [
+    const parts: string[] = [
         copy.intro,
         '',
         `File: ${input.filePath}`,
@@ -51,7 +66,10 @@ export function buildActionPrompt(input: BuildActionPromptInput): string {
             input.diagnostics.length === 0
                 ? 'No editor diagnostics were attached. Please review this file and fix problems.'
                 : input.diagnostics
-                      .map(d => `- ${d.severity}: ${d.message} (line ${d.startLine}, col ${d.startCharacter})`)
+                      .map(
+                          (d: DiagnosticInput): string =>
+                              `- ${d.severity}: ${d.message} (line ${d.startLine}, col ${d.startCharacter})`
+                      )
                       .join('\n'),
             ''
         )
@@ -71,7 +89,7 @@ export function buildActionPrompt(input: BuildActionPromptInput): string {
     )
 
     return parts
-        .filter((line, index, all) => !(line === '' && all[index - 1] === ''))
+        .filter((line: string, index: number, all: string[]): boolean => !(line === '' && all[index - 1] === ''))
         .join('\n')
         .trimEnd()
         .concat('\n')
@@ -81,7 +99,7 @@ export function buildFixPrompt(input: BuildFixPromptInput): string {
     return buildActionPrompt({ ...input, action: input.action ?? 'fix' })
 }
 
-function actionCopy(action: GrokAction, hasDiagnostics: boolean): { intro: string; outro: string[] } {
+function actionCopy(action: GrokAction, hasDiagnostics: boolean): ActionCopy {
     if (action === 'explain') {
         return {
             intro: 'Explain this code.',
@@ -121,36 +139,31 @@ function snippetRange(
     lineCount: number,
     selection: LineRange | undefined,
     diagnostics: DiagnosticInput[]
-): { start: number; end: number } {
+): SnippetRange {
     if (selection) {
         return clampRange(selection.startLine, selection.endLine, lineCount)
     }
     if (diagnostics.length > 0) {
-        const center = diagnostics[0].startLine
+        const center: number = diagnostics[0].startLine
         return clampRange(center - WINDOW_RADIUS, center + WINDOW_RADIUS, lineCount)
     }
     return { start: 1, end: lineCount }
 }
 
-function clampRange(start: number, end: number, lineCount: number): { start: number; end: number } {
-    const s = Math.min(Math.max(1, start), Math.max(1, lineCount))
-    const e = Math.min(Math.max(s, end), Math.max(1, lineCount))
+function clampRange(start: number, end: number, lineCount: number): SnippetRange {
+    const s: number = Math.min(Math.max(1, start), Math.max(1, lineCount))
+    const e: number = Math.min(Math.max(s, end), Math.max(1, lineCount))
     return { start: s, end: e }
 }
 
-function formatSnippet(
-    lines: string[],
-    start: number,
-    end: number,
-    maxChars: number
-): { text: string; truncated: boolean } {
-    const width = String(end).length
+function formatSnippet(lines: string[], start: number, end: number, maxChars: number): FormattedSnippet {
+    const width: number = String(end).length
     const numbered: string[] = []
-    for (let line = start; line <= end; line++) {
-        const body = lines[line - 1] ?? ''
+    for (let line: number = start; line <= end; line++) {
+        const body: string = lines[line - 1] ?? ''
         numbered.push(`${String(line).padStart(width, ' ')} | ${body}`)
     }
-    const text = numbered.join('\n')
+    const text: string = numbered.join('\n')
     if (text.length <= maxChars) {
         return { text, truncated: false }
     }
