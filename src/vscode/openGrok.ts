@@ -16,18 +16,22 @@ import {
 } from 'vscode'
 import { buildActionPrompt, type DiagnosticInput, type GrokAction, type LineRange } from '../core/buildFixPrompt'
 import { severityFromValue, type ActionPayload } from '../core/codeActionPlan'
+import { planContextAttach, type ContextAttach, type SelectionInput } from '../core/contextRef'
 import { resolveGrokPath, type ResolveGrokPathResult } from '../core/resolveGrokPath'
 import { planGrokTerminal, type TerminalMode, type TerminalPlan } from '../core/terminalPlan'
 
 const INSTALL_HINT: string =
     'Install Grok with: curl -fsSL https://x.ai/cli/install.sh | bash — or set grok.cliPath to the binary.'
 
+const NEW_TERMINAL_READY_MS: number = 1000
+
 export type OpenGrokOptions = {
     mode: TerminalMode
     prompt?: string
+    preserveFocus?: boolean
 }
 
-export async function openGrok(context: ExtensionContext, options: OpenGrokOptions): Promise<void> {
+export async function openGrok(context: ExtensionContext, options: OpenGrokOptions): Promise<Terminal | undefined> {
     const config: WorkspaceConfiguration = workspace.getConfiguration('grok')
     const cliPath: string = config.get<string>('cliPath', '')
     const extraArgs: string[] = config.get<string[]>('extraArgs', [])
@@ -36,15 +40,16 @@ export async function openGrok(context: ExtensionContext, options: OpenGrokOptio
     const resolved: ResolveGrokPathResult = resolveGrokPath({ cliPath })
     if (!resolved.ok) {
         void window.showErrorMessage(`Grok CLI not found. ${INSTALL_HINT}`)
-        return
+        return undefined
     }
 
     const cwd: string | undefined = resolveCwd(window.activeTextEditor?.document.uri)
     if (!cwd) {
         void window.showErrorMessage('Open a folder or file so Grok has a working directory.')
-        return
+        return undefined
     }
 
+    const preserveFocus: boolean = options.preserveFocus === true
     const plan: TerminalPlan = planGrokTerminal({
         mode: options.mode,
         grokPath: resolved.path,
@@ -52,6 +57,7 @@ export async function openGrok(context: ExtensionContext, options: OpenGrokOptio
         prompt: options.prompt,
         extraArgs,
         viewColumn: options.mode === 'action' ? fixViewColumn : 'active',
+        preserveFocus,
     })
 
     const viewColumn: ViewColumn = plan.location.viewColumn === 'Beside' ? ViewColumn.Beside : ViewColumn.Active
@@ -74,7 +80,8 @@ export async function openGrok(context: ExtensionContext, options: OpenGrokOptio
             preserveFocus: plan.location.preserveFocus,
         },
     })
-    terminal.show(false)
+    terminal.show(preserveFocus)
+    return terminal
 }
 
 export async function runGrokAction(
@@ -112,6 +119,61 @@ export async function runGrokAction(
     })
 
     await openGrok(context, { mode: 'action', prompt })
+}
+
+export async function addToGrokContext(context: ExtensionContext): Promise<void> {
+    const editor: TextEditor | undefined = window.activeTextEditor
+    if (!editor) {
+        void window.showErrorMessage('Open a file to use Grok.')
+        return
+    }
+
+    if (editor.document.isUntitled) {
+        const saved: boolean = await editor.document.save()
+        if (!saved || editor.document.isUntitled) {
+            void window.showErrorMessage('Save the file before using Grok.')
+            return
+        }
+    }
+
+    await workspace.saveAll(false)
+
+    const selection: SelectionInput = {
+        isEmpty: editor.selection.isEmpty,
+        startLine: editor.selection.start.line + 1,
+        startCharacter: editor.selection.start.character + 1,
+        endLine: editor.selection.end.line + 1,
+        endCharacter: editor.selection.end.character + 1,
+    }
+    const attach: ContextAttach = planContextAttach(workspace.asRelativePath(editor.document.uri), selection)
+
+    let terminal: Terminal | undefined = findGrokTerminal()
+    if (!terminal) {
+        terminal = await openGrok(context, { mode: 'open', preserveFocus: true })
+        if (!terminal) {
+            return
+        }
+        await terminal.processId
+        await sleep(NEW_TERMINAL_READY_MS)
+    }
+
+    terminal.show(true)
+    terminal.sendText(attach.text, attach.shouldExecute)
+}
+
+function sleep(ms: number): Promise<void> {
+    return new Promise((resolve: (value: void) => void): void => {
+        setTimeout(resolve, ms)
+    })
+}
+
+function findGrokTerminal(): Terminal | undefined {
+    const active: Terminal | undefined = window.activeTerminal
+    if (active?.name === 'Grok') {
+        return active
+    }
+    const grokTerminals: Terminal[] = window.terminals.filter((terminal: Terminal): boolean => terminal.name === 'Grok')
+    return grokTerminals.at(-1)
 }
 
 async function resolveEditor(uriString: string | undefined): Promise<TextEditor | undefined> {

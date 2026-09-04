@@ -29,6 +29,18 @@ describe('terminalPlan', () => {
         assert.notEqual(plan.location.viewColumn, 'Panel')
     })
 
+    it('can open a Grok tab without stealing editor focus', () => {
+        const plan: TerminalPlan = planGrokTerminal({
+            mode: 'open',
+            grokPath: '/usr/bin/grok',
+            cwd: '/proj',
+            preserveFocus: true,
+        })
+
+        assert.deepEqual(plan.location, { viewColumn: 'Active', preserveFocus: true })
+        assert.deepEqual(plan.shellArgs, [])
+    })
+
     it('opens a new action tab with extra args before the prompt', () => {
         const plan: TerminalPlan = planGrokTerminal({
             mode: 'action',

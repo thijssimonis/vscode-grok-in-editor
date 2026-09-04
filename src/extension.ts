@@ -1,11 +1,13 @@
 import { CodeActionKind, commands, languages, type ExtensionContext } from 'vscode'
 import type { ActionPayload } from './core/codeActionPlan'
 import { GrokCodeActionProvider } from './vscode/codeActions'
-import { openGrok, runGrokAction } from './vscode/openGrok'
+import { addToGrokContext, openGrok, runGrokAction } from './vscode/openGrok'
 
 export function activate(context: ExtensionContext): void {
     context.subscriptions.push(
-        commands.registerCommand('grok.openInEditor', (): Promise<void> => openGrok(context, { mode: 'open' })),
+        commands.registerCommand('grok.openInEditor', async (): Promise<void> => {
+            await openGrok(context, { mode: 'open' })
+        }),
         commands.registerCommand(
             'grok.fixWithGrok',
             (payload?: ActionPayload): Promise<void> => runGrokAction(context, 'fix', payload)
@@ -18,6 +20,7 @@ export function activate(context: ExtensionContext): void {
             'grok.improveCode',
             (payload?: ActionPayload): Promise<void> => runGrokAction(context, 'improve', payload)
         ),
+        commands.registerCommand('grok.addToContext', (): Promise<void> => addToGrokContext(context)),
         languages.registerCodeActionsProvider({ scheme: 'file' }, new GrokCodeActionProvider(), {
             providedCodeActionKinds: [CodeActionKind.QuickFix],
         })

@@ -24,17 +24,18 @@ If VS Code was launched from the Dock or Finder and cannot see `grok`, either ad
 
 ## Usage
 
-| Command                  | What it does                                                                                                      |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| **Grok: Open in Editor** | Opens Grok as an editor tab and starts the TUI. A second run opens another Grok tab.                              |
-| **Grok: Fix Code**       | Saves, then opens a new Grok tab asked to fix the current file, any squiggles, and the selected (or nearby) code. |
-| **Grok: Explain Code**   | Same, but asks Grok to explain the selected (or nearby) code.                                                     |
-| **Grok: Improve Code**   | Same, but asks Grok to improve the selected (or nearby) code.                                                     |
+| Command                  | What it does                                                                                                                           |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **Grok: Open in Editor** | Opens Grok as an editor tab and starts the TUI. A second run opens another Grok tab.                                                   |
+| **Grok: Fix Code**       | Saves, then opens a new Grok tab asked to fix the current file, any squiggles, and the selected (or nearby) code.                      |
+| **Grok: Explain Code**   | Same, but asks Grok to explain the selected (or nearby) code.                                                                          |
+| **Grok: Improve Code**   | Same, but asks Grok to improve the selected (or nearby) code.                                                                          |
+| **Grok: Add to Context** | Types `@file:line` (cursor) or `@file:start-end` (selection) into an existing Grok tab without sending it. Opens a tab if none exists. |
 
 Also available from:
 
 - The editor title bar (**Open in Editor**)
-- Right-click → **Grok** (Fix, Explain, Improve)
+- Right-click → **Grok** (Fix, Explain, Improve, Add to Context)
 - The lightbulb / **Quick Fix** (`⌘.` / `Ctrl+.`) — **Fix with Grok** when the file has squiggles; **Explain with Grok** and **Improve with Grok** when it does not. None of these are marked preferred, so the language server’s own fixes stay first.
 
 ## Settings
@@ -47,7 +48,7 @@ Also available from:
 
 ## How it launches Grok
 
-The extension starts the `grok` process as the terminal’s shell, in the editor area. **Open in Editor** uses no prompt. Fix, Explain, and Improve pass the prompt as a positional argument so Grok stays interactive — they do not use `grok -p`, which would run headless and exit.
+The extension starts the `grok` process as the terminal’s shell, in the editor area. **Open in Editor** uses no prompt. Fix, Explain, and Improve pass the prompt as a positional argument so Grok stays interactive — they do not use `grok -p`, which would run headless and exit. **Add to Context** reuses a Grok tab (or opens one) and types an `@file:lines` reference into the composer without pressing Enter, so Grok does not start a turn.
 
 Because Grok is the process, login-shell rc files do not run. The tab also opts out of other extensions’ terminal auto-activation (Python venv `source activate`, conda, direnv, and similar) so those commands are not typed into the TUI.
 

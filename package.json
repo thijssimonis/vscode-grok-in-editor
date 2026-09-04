@@ -80,6 +80,15 @@
                     "light": "media/grok-light.svg",
                     "dark": "media/grok-dark.svg"
                 }
+            },
+            {
+                "command": "grok.addToContext",
+                "title": "Add to Context",
+                "category": "Grok",
+                "icon": {
+                    "light": "media/grok-light.svg",
+                    "dark": "media/grok-dark.svg"
+                }
             }
         ],
         "submenus": [
@@ -101,6 +110,9 @@
                 },
                 {
                     "command": "grok.improveCode"
+                },
+                {
+                    "command": "grok.addToContext"
                 }
             ],
             "editor/title": [
@@ -127,6 +139,10 @@
                 {
                     "command": "grok.improveCode",
                     "group": "1_actions@3"
+                },
+                {
+                    "command": "grok.addToContext",
+                    "group": "1_actions@4"
                 }
             ]
         },

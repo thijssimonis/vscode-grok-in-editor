@@ -30,7 +30,7 @@ bun install
 | `bun run test`    | Compiles, then runs `node --test` on `out/**/*.test.js`         |
 | `bun run package` | Compiles (`vscode:prepublish`) and builds a `.vsix` with `vsce` |
 
-Unit tests cover prompt building, path resolution, terminal planning, and code-action planning. They do not launch VS Code or the Grok TUI. Smoke the real UI in the Development Host: Open / Fix / Explain / Improve, lightbulb with and without squiggles, missing CLI, unsaved file, `grok.cliPath`, light and dark icons.
+Unit tests cover prompt building, path resolution, terminal planning, context-reference planning, and code-action planning. They do not launch VS Code or the Grok TUI. Smoke the real UI in the Development Host: Open / Fix / Explain / Improve / Add to Context, lightbulb with and without squiggles, missing CLI, unsaved file, `grok.cliPath`, light and dark icons.
 
 ## Layout
 

@@ -9,6 +9,7 @@ export type TerminalPlanInput = {
     prompt?: string
     extraArgs?: string[]
     viewColumn?: 'active' | 'beside'
+    preserveFocus?: boolean
     env?: NodeJS.Dict<string>
 }
 
@@ -19,7 +20,7 @@ export type TerminalPlan = {
     cwd: string
     shellPath: string
     shellArgs: string[]
-    location: { viewColumn: EditorViewColumn; preserveFocus: false }
+    location: { viewColumn: EditorViewColumn; preserveFocus: boolean }
     isTransient: false
     hideFromUser: true
     strictEnv: true
@@ -36,13 +37,14 @@ export function planGrokTerminal(input: TerminalPlanInput): TerminalPlan {
     }
 
     const viewColumn: EditorViewColumn = input.viewColumn === 'beside' ? 'Beside' : 'Active'
+    const preserveFocus: boolean = input.preserveFocus === true
 
     return {
         name: 'Grok',
         cwd: input.cwd,
         shellPath: input.grokPath,
         shellArgs,
-        location: { viewColumn, preserveFocus: false },
+        location: { viewColumn, preserveFocus },
         isTransient: false,
         hideFromUser: true,
         strictEnv: true,
