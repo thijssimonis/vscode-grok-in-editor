@@ -18,6 +18,7 @@ import { buildActionPrompt, type DiagnosticInput, type GrokAction, type LineRang
 import { severityFromValue, type ActionPayload } from '../core/codeActionPlan'
 import { planContextAttach, type ContextAttach, type SelectionInput } from '../core/contextRef'
 import { resolveGrokPath, type ResolveGrokPathResult } from '../core/resolveGrokPath'
+import { planGrokShellLaunch, type ConfirmClose, type ShellLaunch } from '../core/shellLaunch'
 import { planGrokTerminal, type TerminalMode, type TerminalPlan } from '../core/terminalPlan'
 
 const INSTALL_HINT: string =
@@ -44,6 +45,8 @@ export async function openGrok(context: ExtensionContext, options: OpenGrokOptio
     const sandbox: string = config.get<string>('sandbox', '')
     const disableWebSearch: boolean = config.get<boolean>('disableWebSearch', false)
     const noSubagents: boolean = config.get<boolean>('noSubagents', false)
+    const confirmCloseSetting: string = config.get<string>('confirmClose', 'ask')
+    const confirmClose: ConfirmClose = confirmCloseSetting === 'never' ? 'never' : 'ask'
 
     const resolved: ResolveGrokPathResult = resolveGrokPath({ cliPath })
     if (!resolved.ok) {
@@ -77,15 +80,16 @@ export async function openGrok(context: ExtensionContext, options: OpenGrokOptio
     })
 
     const viewColumn: ViewColumn = plan.location.viewColumn === 'Beside' ? ViewColumn.Beside : ViewColumn.Active
+    const launch: ShellLaunch = planGrokShellLaunch(plan.shellPath, plan.shellArgs, process.platform, confirmClose)
 
     const terminal: Terminal = window.createTerminal({
         name: plan.name,
         cwd: plan.cwd,
-        shellPath: plan.shellPath,
-        shellArgs: plan.shellArgs,
+        shellPath: launch.shellPath,
+        shellArgs: launch.shellArgs,
         env: plan.env,
         strictEnv: plan.strictEnv,
-        hideFromUser: plan.hideFromUser,
+        hideFromUser: confirmClose === 'never',
         iconPath: {
             light: Uri.joinPath(context.extensionUri, 'media', 'grok-light.svg'),
             dark: Uri.joinPath(context.extensionUri, 'media', 'grok-dark.svg'),

@@ -54,11 +54,12 @@ A setting left at its default is not passed on the command line. The Grok CLI th
 | `grok.sandbox`          | `""`        | Sandbox profile, passed as `--sandbox`. Built-ins are `workspace`, `read-only`, `strict`, `devbox`, and `off`. Empty is not passed.             |
 | `grok.disableWebSearch` | `false`     | `true` passes `--disable-web-search`. `false` is not passed.                                                                                    |
 | `grok.noSubagents`      | `false`     | `true` passes `--no-subagents`. `false` is not passed.                                                                                          |
+| `grok.confirmClose`     | `"ask"`     | Ask before closing a Grok tab. `never` closes it without a warning. This is not a CLI flag.                                                     |
 | `grok.extraArgs`        | `[]`        | Extra CLI args after the settings above and before the optional prompt. `-p`, `--single`, `--always-approve`, and `--yolo` are ignored.        |
 
 ## How it launches Grok
 
-The extension starts the `grok` process as the terminal’s shell, in the editor area. **Open in Editor** uses no prompt. Fix, Explain, and Improve pass the prompt as a positional argument so Grok stays interactive — they do not use `grok -p`, which would run headless and exit. **Add to Context** reuses a Grok tab (or opens one) and types an `@file:lines` reference into the composer without pressing Enter, so Grok does not start a turn.
+The extension starts the `grok` process in the editor area. With `grok.confirmClose` at its default `ask`, Grok runs under a parent shell that also keeps a sleep process alive. VS Code then treats the tab as busy and warns before it closes. Set `grok.confirmClose` to `never` to start Grok directly and close the tab without that warning. The warning still depends on `terminal.integrated.confirmOnKill` staying at its default `editor` (or `always`). **Open in Editor** uses no prompt. Fix, Explain, and Improve pass the prompt as a positional argument so Grok stays interactive — they do not use `grok -p`, which would run headless and exit. **Add to Context** reuses a Grok tab (or opens one) and types an `@file:lines` reference into the composer without pressing Enter, so Grok does not start a turn.
 
 Because Grok is the process, login-shell rc files do not run. The tab also opts out of other extensions’ terminal auto-activation (Python venv `source activate`, conda, direnv, and similar) so those commands are not typed into the TUI.
 

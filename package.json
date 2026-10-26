@@ -2,7 +2,7 @@
     "name": "grok-in-editor",
     "displayName": "Grok in Editor",
     "description": "Open the Grok TUI as an editor tab next to your files. Fix, explain, or improve code from the lightbulb.",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "publisher": "thijssimonis",
     "author": {
         "name": "Thijs Simonis",
@@ -163,13 +163,99 @@
                     "default": "active",
                     "description": "Where to open Grok Fix / Explain / Improve tabs."
                 },
+                "grok.model": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Model id passed as --model. Leave empty to let the Grok CLI decide. Empty is not passed."
+                },
+                "grok.effort": {
+                    "type": "string",
+                    "enum": [
+                        "default",
+                        "low",
+                        "medium",
+                        "high",
+                        "xhigh"
+                    ],
+                    "default": "default",
+                    "description": "Reasoning effort passed as --effort. This CLI accepts low, medium, high, and xhigh. default is not passed. Any other value is not passed."
+                },
+                "grok.permissionMode": {
+                    "type": "string",
+                    "enum": [
+                        "default",
+                        "acceptEdits",
+                        "auto",
+                        "dontAsk",
+                        "plan",
+                        "always-approve"
+                    ],
+                    "enumDescriptions": [
+                        "Do not pass a permission flag. The Grok CLI uses its own config.",
+                        "Pass --permission-mode acceptEdits.",
+                        "Pass --permission-mode auto.",
+                        "Pass --permission-mode dontAsk.",
+                        "Pass --permission-mode plan.",
+                        "Pass --always-approve."
+                    ],
+                    "default": "default",
+                    "description": "Permission mode for the Grok tab. default is not passed."
+                },
+                "grok.screenMode": {
+                    "type": "string",
+                    "enum": [
+                        "default",
+                        "minimal",
+                        "fullscreen"
+                    ],
+                    "enumDescriptions": [
+                        "Do not pass a screen flag.",
+                        "Pass --minimal.",
+                        "Pass --fullscreen."
+                    ],
+                    "default": "default",
+                    "description": "Screen mode for this Grok tab. default is not passed."
+                },
+                "grok.rules": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Extra rules passed as --rules. Leave empty to omit the flag."
+                },
+                "grok.sandbox": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Sandbox profile passed as --sandbox. Leave empty to omit the flag. Built-in profiles are workspace, read-only, strict, devbox, and off. A custom profile name from sandbox.toml is also passed through."
+                },
+                "grok.disableWebSearch": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Pass --disable-web-search when enabled. Off does not pass the flag."
+                },
+                "grok.noSubagents": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Pass --no-subagents when enabled. Off does not pass the flag."
+                },
+                "grok.confirmClose": {
+                    "type": "string",
+                    "enum": [
+                        "ask",
+                        "never"
+                    ],
+                    "enumDescriptions": [
+                        "Ask before closing a Grok tab.",
+                        "Close a Grok tab without a warning."
+                    ],
+                    "default": "ask",
+                    "description": "Whether to ask before closing a Grok tab. ask is the default. never closes the tab without a warning."
+                },
                 "grok.extraArgs": {
                     "type": "array",
                     "items": {
                         "type": "string"
                     },
                     "default": [],
-                    "description": "Extra arguments passed to grok before the optional prompt."
+                    "description": "Extra arguments passed after the settings above and before the optional prompt. -p, --single, --always-approve, and --yolo are ignored. A setting that is not default replaces the same flag here."
                 }
             }
         },
