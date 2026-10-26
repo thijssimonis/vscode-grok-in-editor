@@ -36,6 +36,14 @@ export async function openGrok(context: ExtensionContext, options: OpenGrokOptio
     const cliPath: string = config.get<string>('cliPath', '')
     const extraArgs: string[] = config.get<string[]>('extraArgs', [])
     const fixViewColumn: 'active' | 'beside' = config.get<'active' | 'beside'>('fixViewColumn', 'active')
+    const model: string = config.get<string>('model', '')
+    const effort: string = config.get<string>('effort', 'default')
+    const permissionMode: string = config.get<string>('permissionMode', 'default')
+    const screenMode: string = config.get<string>('screenMode', 'default')
+    const rules: string = config.get<string>('rules', '')
+    const sandbox: string = config.get<string>('sandbox', '')
+    const disableWebSearch: boolean = config.get<boolean>('disableWebSearch', false)
+    const noSubagents: boolean = config.get<boolean>('noSubagents', false)
 
     const resolved: ResolveGrokPathResult = resolveGrokPath({ cliPath })
     if (!resolved.ok) {
@@ -56,6 +64,14 @@ export async function openGrok(context: ExtensionContext, options: OpenGrokOptio
         cwd,
         prompt: options.prompt,
         extraArgs,
+        model,
+        effort,
+        permissionMode,
+        screenMode,
+        rules,
+        sandbox,
+        disableWebSearch,
+        noSubagents,
         viewColumn: options.mode === 'action' ? fixViewColumn : 'active',
         preserveFocus,
     })

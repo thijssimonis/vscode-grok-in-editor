@@ -40,11 +40,21 @@ Also available from:
 
 ## Settings
 
-| Setting              | Default    | Meaning                                                                                                                      |
-| -------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `grok.cliPath`       | `""`       | Absolute path to the `grok` binary. Empty means: `PATH`, then `~/.grok/bin/grok`.                                            |
-| `grok.fixViewColumn` | `"active"` | `"active"` keeps the Fix tab in the same group; `"beside"` splits.                                                           |
-| `grok.extraArgs`     | `[]`       | Extra CLI args before the optional prompt (for example `["--minimal"]`). `-p` / `--single` / `--always-approve` are ignored. |
+A setting left at its default is not passed on the command line. The Grok CLI then uses its own config.
+
+| Setting                 | Default     | Meaning                                                                                                                                          |
+| ----------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `grok.cliPath`          | `""`        | Absolute path to the `grok` binary. Empty means: `PATH`, then `~/.grok/bin/grok`.                                                                |
+| `grok.fixViewColumn`    | `"active"`  | `"active"` keeps the Fix tab in the same group; `"beside"` splits. This is a VS Code layout choice, not a CLI flag.                              |
+| `grok.model`            | `""`        | Model id, passed as `--model`. Empty is not passed.                                                                                             |
+| `grok.effort`           | `"default"` | Reasoning effort, passed as `--effort`. Accepted values are `low`, `medium`, `high`, and `xhigh`. `default` and anything else are not passed. |
+| `grok.permissionMode`   | `"default"` | `acceptEdits`, `auto`, `dontAsk`, and `plan` pass `--permission-mode`. `always-approve` passes `--always-approve`. `default` is not passed.    |
+| `grok.screenMode`       | `"default"` | `minimal` passes `--minimal`. `fullscreen` passes `--fullscreen`. `default` is not passed.                                                       |
+| `grok.rules`            | `""`        | Extra rules, passed as one `--rules` argument. Empty is not passed.                                                                             |
+| `grok.sandbox`          | `""`        | Sandbox profile, passed as `--sandbox`. Built-ins are `workspace`, `read-only`, `strict`, `devbox`, and `off`. Empty is not passed.             |
+| `grok.disableWebSearch` | `false`     | `true` passes `--disable-web-search`. `false` is not passed.                                                                                    |
+| `grok.noSubagents`      | `false`     | `true` passes `--no-subagents`. `false` is not passed.                                                                                          |
+| `grok.extraArgs`        | `[]`        | Extra CLI args after the settings above and before the optional prompt. `-p`, `--single`, `--always-approve`, and `--yolo` are ignored.        |
 
 ## How it launches Grok
 

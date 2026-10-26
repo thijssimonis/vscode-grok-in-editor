@@ -58,4 +58,157 @@ describe('terminalPlan', () => {
         assert.ok(!plan.shellArgs.includes('--single'))
         assert.ok(!plan.shellArgs.includes('--always-approve'))
     })
+
+    it('omits settings that are default, blank, or false', () => {
+        const plan: TerminalPlan = planGrokTerminal({
+            mode: 'open',
+            grokPath: '/usr/bin/grok',
+            cwd: '/proj',
+            model: '   ',
+            effort: 'default',
+            permissionMode: ' default ',
+            screenMode: '',
+            rules: '  ',
+            sandbox: '',
+            disableWebSearch: false,
+            noSubagents: false,
+        })
+
+        assert.deepEqual(plan.shellArgs, [])
+        assert.ok(!plan.shellArgs.some((arg: string): boolean => arg === 'default' || arg.includes('default')))
+    })
+
+    it('passes one changed setting and nothing else', () => {
+        const plan: TerminalPlan = planGrokTerminal({
+            mode: 'open',
+            grokPath: '/usr/bin/grok',
+            cwd: '/proj',
+            effort: 'high',
+        })
+
+        assert.deepEqual(plan.shellArgs, ['--effort', 'high'])
+    })
+
+    it('maps always-approve without a permission-mode flag', () => {
+        const plan: TerminalPlan = planGrokTerminal({
+            mode: 'open',
+            grokPath: '/usr/bin/grok',
+            cwd: '/proj',
+            permissionMode: 'always-approve',
+        })
+
+        assert.deepEqual(plan.shellArgs, ['--always-approve'])
+        assert.ok(!plan.shellArgs.includes('--permission-mode'))
+    })
+
+    it('passes auto as a permission mode', () => {
+        const plan: TerminalPlan = planGrokTerminal({
+            mode: 'open',
+            grokPath: '/usr/bin/grok',
+            cwd: '/proj',
+            permissionMode: 'auto',
+        })
+
+        assert.deepEqual(plan.shellArgs, ['--permission-mode', 'auto'])
+    })
+
+    it('omits unknown permission, screen, and effort values', () => {
+        const plan: TerminalPlan = planGrokTerminal({
+            mode: 'open',
+            grokPath: '/usr/bin/grok',
+            cwd: '/proj',
+            permissionMode: 'bypassPermissions',
+            screenMode: 'split',
+            effort: 'max',
+        })
+
+        assert.deepEqual(plan.shellArgs, [])
+    })
+
+    it('puts changed settings before extra args and the action prompt', () => {
+        const plan: TerminalPlan = planGrokTerminal({
+            mode: 'action',
+            grokPath: '/usr/bin/grok',
+            cwd: '/proj',
+            model: ' grok-4.7 ',
+            effort: 'xhigh',
+            permissionMode: 'plan',
+            screenMode: 'minimal',
+            rules: ' Use bun. ',
+            sandbox: 'workspace',
+            disableWebSearch: true,
+            noSubagents: true,
+            extraArgs: ['--debug'],
+            prompt: 'Fix the problem in src/a.ts',
+        })
+
+        assert.deepEqual(plan.shellArgs, [
+            '--model',
+            'grok-4.7',
+            '--effort',
+            'xhigh',
+            '--permission-mode',
+            'plan',
+            '--minimal',
+            '--rules',
+            'Use bun.',
+            '--sandbox',
+            'workspace',
+            '--disable-web-search',
+            '--no-subagents',
+            '--debug',
+            'Fix the problem in src/a.ts',
+        ])
+        assert.ok(!plan.shellArgs.includes('-p'))
+        assert.ok(!plan.shellArgs.includes('--single'))
+    })
+
+    it('keeps extra args for a setting that is still default', () => {
+        const plan: TerminalPlan = planGrokTerminal({
+            mode: 'open',
+            grokPath: '/usr/bin/grok',
+            cwd: '/proj',
+            screenMode: 'default',
+            effort: 'default',
+            extraArgs: ['--minimal', '--effort', 'low'],
+        })
+
+        assert.deepEqual(plan.shellArgs, ['--minimal', '--effort', 'low'])
+    })
+
+    it('replaces a duplicate extra arg when the setting is changed', () => {
+        const screen: TerminalPlan = planGrokTerminal({
+            mode: 'open',
+            grokPath: '/usr/bin/grok',
+            cwd: '/proj',
+            screenMode: 'fullscreen',
+            extraArgs: ['--minimal'],
+        })
+        const model: TerminalPlan = planGrokTerminal({
+            mode: 'open',
+            grokPath: '/usr/bin/grok',
+            cwd: '/proj',
+            model: 'grok-4.7',
+            extraArgs: ['--model', 'other', '-m', 'older'],
+        })
+
+        assert.deepEqual(screen.shellArgs, ['--fullscreen'])
+        assert.deepEqual(model.shellArgs, ['--model', 'grok-4.7'])
+    })
+
+    it('drops headless and always-approve tokens from extra args', () => {
+        const plan: TerminalPlan = planGrokTerminal({
+            mode: 'action',
+            grokPath: '/usr/bin/grok',
+            cwd: '/proj',
+            extraArgs: ['-p', 'headless prompt', '--single', 'again', '--always-approve', '--yolo', '--debug'],
+            prompt: 'Explain this file',
+        })
+
+        assert.deepEqual(plan.shellArgs, ['--debug', 'Explain this file'])
+        assert.ok(!plan.shellArgs.includes('-p'))
+        assert.ok(!plan.shellArgs.includes('--single'))
+        assert.ok(!plan.shellArgs.includes('--always-approve'))
+        assert.ok(!plan.shellArgs.includes('--yolo'))
+    })
 })
