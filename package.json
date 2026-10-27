@@ -43,6 +43,9 @@
         "onStartupFinished"
     ],
     "main": "./out/extension.js",
+    "enabledApiProposals": [
+        "contribSourceControlInputBoxMenu"
+    ],
     "contributes": {
         "commands": [
             {
@@ -89,6 +92,15 @@
                     "light": "media/grok-light.svg",
                     "dark": "media/grok-dark.svg"
                 }
+            },
+            {
+                "command": "grok.generateCommitMessage",
+                "title": "Generate Commit Message",
+                "category": "Grok",
+                "icon": {
+                    "light": "media/grok-light.svg",
+                    "dark": "media/grok-dark.svg"
+                }
             }
         ],
         "submenus": [
@@ -113,6 +125,9 @@
                 },
                 {
                     "command": "grok.addToContext"
+                },
+                {
+                    "command": "grok.generateCommitMessage"
                 }
             ],
             "editor/title": [
@@ -125,6 +140,20 @@
                 {
                     "submenu": "grok.contextMenu",
                     "group": "1_modification"
+                }
+            ],
+            "scm/inputBox": [
+                {
+                    "command": "grok.generateCommitMessage",
+                    "when": "scmProvider == git",
+                    "group": "navigation"
+                }
+            ],
+            "scm/title": [
+                {
+                    "command": "grok.generateCommitMessage",
+                    "when": "scmProvider == git",
+                    "group": "navigation@9"
                 }
             ],
             "grok.contextMenu": [
@@ -166,7 +195,7 @@
                 "grok.model": {
                     "type": "string",
                     "default": "",
-                    "description": "Model id passed as --model. Leave empty to let the Grok CLI decide. Empty is not passed."
+                    "description": "Model id for a new Grok tab, passed as --model. Leave empty to let the Grok CLI decide. Empty is not passed. Does not apply to Generate Commit Message."
                 },
                 "grok.effort": {
                     "type": "string",
@@ -178,7 +207,24 @@
                         "xhigh"
                     ],
                     "default": "default",
-                    "description": "Reasoning effort passed as --effort. This CLI accepts low, medium, high, and xhigh. default is not passed. Any other value is not passed."
+                    "description": "Reasoning effort for a new Grok tab, passed as --effort. This CLI accepts low, medium, high, and xhigh. default is not passed. Any other value is not passed. Does not apply to Generate Commit Message."
+                },
+                "grok.commitModel": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Model id for Generate Commit Message, passed as --model. Leave empty to let the Grok CLI decide. Empty is not passed. Does not change the model for a new Grok tab."
+                },
+                "grok.commitEffort": {
+                    "type": "string",
+                    "enum": [
+                        "default",
+                        "low",
+                        "medium",
+                        "high",
+                        "xhigh"
+                    ],
+                    "default": "low",
+                    "description": "Reasoning effort for Generate Commit Message, passed as --effort. low is the default and is passed. Set default to omit the flag. Does not change the effort for a new Grok tab."
                 },
                 "grok.permissionMode": {
                     "type": "string",

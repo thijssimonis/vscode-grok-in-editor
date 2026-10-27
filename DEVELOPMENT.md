@@ -30,7 +30,9 @@ bun install
 | `bun run test`    | Compiles, then runs `node --test` on `out/**/*.test.js`         |
 | `bun run package` | Compiles (`vscode:prepublish`) and builds a `.vsix` with `vsce` |
 
-Unit tests cover prompt building, path resolution, terminal planning, context-reference planning, and code-action planning. They do not launch VS Code or the Grok TUI. Smoke the real UI in the Development Host: Open / Fix / Explain / Improve / Add to Context, lightbulb with and without squiggles, missing CLI, unsaved file, `grok.cliPath`, model, effort, permission mode, screen mode, light and dark icons.
+Unit tests cover prompt building, path resolution, terminal planning, context-reference planning, code-action planning, and commit-message planning. They do not launch VS Code or the Grok TUI. Smoke the real UI in the Development Host: Open / Fix / Explain / Improve / Add to Context, the Source Control commit-message button, lightbulb with and without squiggles, missing CLI, unsaved file, `grok.cliPath`, model, effort, permission mode, screen mode, light and dark icons.
+
+The commit-message button uses the proposed `scm/inputBox` menu. **Run Extension** passes `--enable-proposed-api=thijssimonis.grok-in-editor`, so the Grok icon shows on the commit message field. A normal install still shows it in the Source Control toolbar.
 
 ## Layout
 

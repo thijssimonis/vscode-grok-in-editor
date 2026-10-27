@@ -31,23 +31,29 @@ If VS Code was launched from the Dock or Finder and cannot see `grok`, either ad
 | **Grok: Explain Code**   | Same, but asks Grok to explain the selected (or nearby) code.                                                                          |
 | **Grok: Improve Code**   | Same, but asks Grok to improve the selected (or nearby) code.                                                                          |
 | **Grok: Add to Context** | Types `@file:line` (cursor) or `@file:start-end` (selection) into an existing Grok tab without sending it. Opens a tab if none exists. |
+| **Grok: Generate Commit Message** | Writes a commit message into the Source Control box. It uses the staged diff when there is one, otherwise the working tree, and it follows the recent commit subjects. |
 
 Also available from:
 
 - The editor title bar (**Open in Editor**)
+- The Grok icon on the Source Control commit message field, and in the Source Control toolbar
 - Right-click → **Grok** (Fix, Explain, Improve, Add to Context)
 - The lightbulb / **Quick Fix** (`⌘.` / `Ctrl+.`) — **Fix with Grok** when the file has squiggles; **Explain with Grok** and **Improve with Grok** when it does not. None of these are marked preferred, so the language server’s own fixes stay first.
 
 ## Settings
 
-A setting left at its default is not passed on the command line. The Grok CLI then uses its own config.
+A setting left at its default is not passed on the command line. The Grok CLI then uses its own config. `grok.commitEffort` is the exception: its default `low` is passed. Set it to `default` to omit `--effort`.
+
+`grok.model` and `grok.effort` apply to a new Grok tab. `grok.commitModel` and `grok.commitEffort` apply only to **Generate Commit Message**.
 
 | Setting                 | Default     | Meaning                                                                                                                                          |
 | ----------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `grok.cliPath`          | `""`        | Absolute path to the `grok` binary. Empty means: `PATH`, then `~/.grok/bin/grok`.                                                                |
 | `grok.fixViewColumn`    | `"active"`  | `"active"` keeps the Fix tab in the same group; `"beside"` splits. This is a VS Code layout choice, not a CLI flag.                              |
-| `grok.model`            | `""`        | Model id, passed as `--model`. Empty is not passed.                                                                                             |
-| `grok.effort`           | `"default"` | Reasoning effort, passed as `--effort`. Accepted values are `low`, `medium`, `high`, and `xhigh`. `default` and anything else are not passed. |
+| `grok.model`            | `""`        | Model id for a new Grok tab, passed as `--model`. Empty is not passed.                                                                          |
+| `grok.effort`           | `"default"` | Reasoning effort for a new Grok tab, passed as `--effort`. Accepted values are `low`, `medium`, `high`, and `xhigh`. `default` is not passed.   |
+| `grok.commitModel`      | `""`        | Model id for Generate Commit Message, passed as `--model`. Empty is not passed.                                                                 |
+| `grok.commitEffort`     | `"low"`     | Reasoning effort for Generate Commit Message, passed as `--effort`. `low` is passed. `default` is not passed.                                   |
 | `grok.permissionMode`   | `"default"` | `acceptEdits`, `auto`, `dontAsk`, and `plan` pass `--permission-mode`. `always-approve` passes `--always-approve`. `default` is not passed.    |
 | `grok.screenMode`       | `"default"` | `minimal` passes `--minimal`. `fullscreen` passes `--fullscreen`. `default` is not passed.                                                       |
 | `grok.rules`            | `""`        | Extra rules, passed as one `--rules` argument. Empty is not passed.                                                                             |

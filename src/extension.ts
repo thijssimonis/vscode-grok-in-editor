@@ -1,6 +1,7 @@
-import { CodeActionKind, commands, languages, type ExtensionContext } from 'vscode'
+import { CodeActionKind, commands, languages, type CancellationToken, type ExtensionContext } from 'vscode'
 import type { ActionPayload } from './core/codeActionPlan'
 import { GrokCodeActionProvider } from './vscode/codeActions'
+import { generateCommitMessage } from './vscode/generateCommitMessage'
 import { addToGrokContext, openGrok, runGrokAction } from './vscode/openGrok'
 
 export function activate(context: ExtensionContext): void {
@@ -21,6 +22,11 @@ export function activate(context: ExtensionContext): void {
             (payload?: ActionPayload): Promise<void> => runGrokAction(context, 'improve', payload)
         ),
         commands.registerCommand('grok.addToContext', (): Promise<void> => addToGrokContext(context)),
+        commands.registerCommand(
+            'grok.generateCommitMessage',
+            (root?: unknown, groups?: unknown, token?: CancellationToken): Promise<void> =>
+                generateCommitMessage(root, groups, token)
+        ),
         languages.registerCodeActionsProvider({ scheme: 'file' }, new GrokCodeActionProvider(), {
             providedCodeActionKinds: [CodeActionKind.QuickFix],
         })
