@@ -4,7 +4,7 @@ import type { WorkspaceSession } from './core/workspaceSessions'
 import { GrokCodeActionProvider } from './vscode/codeActions'
 import { deleteSession } from './vscode/deleteSession'
 import { generateCommitMessage } from './vscode/generateCommitMessage'
-import { addToGrokContext, openGrok, runGrokAction } from './vscode/openGrok'
+import { addTerminalToGrokContext, addToGrokContext, openGrok, runGrokAction, runTerminalAsk } from './vscode/openGrok'
 import { GrokSessionProvider, sessionArgument } from './vscode/sessionView'
 import { GrokSessionTabs } from './vscode/sessionTabs'
 
@@ -51,6 +51,12 @@ export function activate(context: ExtensionContext): void {
             (payload?: ActionPayload): Promise<void> => runGrokAction(context, 'improve', payload)
         ),
         commands.registerCommand('grok.addToContext', (): Promise<void> => addToGrokContext(context)),
+        commands.registerCommand(
+            'grok.addTerminalToContext',
+            (): Promise<void> => addTerminalToGrokContext(context)
+        ),
+        commands.registerCommand('grok.fixTerminal', (): Promise<void> => runTerminalAsk(context, 'fix')),
+        commands.registerCommand('grok.explainTerminal', (): Promise<void> => runTerminalAsk(context, 'explain')),
         commands.registerCommand(
             'grok.generateCommitMessage',
             (root?: unknown, groups?: unknown, token?: CancellationToken): Promise<void> =>

@@ -1,38 +1,31 @@
 # Grok in Editor
 
-Open the [Grok Build](https://x.ai/build) TUI as an editor tab next to your files.
-
-Unofficial and free. Uses the Grok CLI you already have.
+Open the [Grok Build](https://x.ai/build) TUI as an editor tab. Unofficial. Uses the Grok CLI you already have.
 
 ## Install
 
-1. Open **Extensions** (`⌘⇧X` / `Ctrl+Shift+X`).
-2. Search for **Grok in Editor**.
-3. Install **Grok in Editor** by Thijs Simonis.
-
-Needs [VS Code](https://code.visualstudio.com/) 1.90 or later.
-
-## Requirements
+In **Extensions** (`⌘⇧X` / `Ctrl+Shift+X`), install **Grok in Editor** by Thijs Simonis. Needs [VS Code](https://code.visualstudio.com/) 1.90 or later.
 
 ```bash
 curl -fsSL https://x.ai/cli/install.sh | bash
 ```
 
-If VS Code cannot find `grok`, set **Grok: Cli Path** (`grok.cliPath`) to the binary.
+If `grok` is not found, set `grok.cliPath`.
 
 ## Commands
 
 | Command | |
 | --- | --- |
 | **Grok: Open in Editor** | Open a Grok tab |
-| **Grok sessions** | Sessions for this workspace. Click to resume. Trash to remove. |
+| **Grok sessions** | Resume or delete a workspace session |
 | **Grok: Fix Code** | Fix the current file |
 | **Grok: Explain Code** | Explain the selection |
 | **Grok: Improve Code** | Improve the selection |
-| **Grok: Add to Context** | Add `@file:lines` to the Grok tab |
+| **Grok: Add to Context** | Add `@file:lines`, or terminal text, unsent |
+| **Grok: Fix** / **Grok: Explain** | Act on selected terminal output |
 | **Grok: Generate Commit Message** | Fill the Source Control message |
 
-Also from the editor title bar, the Source Control Grok icon, right-click **Grok**, and the lightbulb (`⌘.` / `Ctrl+.`).
+Also from the editor title bar, the Source Control icon, right-click **Grok**, the terminal **Grok** menu, and the lightbulb (`⌘.` / `Ctrl+.`).
 
 ## Settings
 
@@ -57,14 +50,10 @@ Also from the editor title bar, the Source Control Grok icon, right-click **Grok
 
 **Grok CLI not found.** Install the CLI, or set `grok.cliPath`.
 
-**Open a folder or file so Grok has a working directory.** Open a folder or a saved file first.
+**Open a folder or file so Grok has a working directory.**
 
-**Save the file before using Grok.** Save the file before Fix, Explain, or Improve.
+**Save the file before using Grok.**
 
 ## License
 
-[MIT](LICENSE) © [Thijs Simonis](https://thijssimonis.nl)
-
-There is no issue tracker. Changes go in as [pull requests](https://github.com/thijssimonis/vscode-grok-in-editor/pulls).
-
-Developers: see [DEVELOPMENT.md](DEVELOPMENT.md).
+[MIT](LICENSE) © [Thijs Simonis](https://thijssimonis.nl). Changes go in as [pull requests](https://github.com/thijssimonis/vscode-grok-in-editor/pulls). Developers: [DEVELOPMENT.md](DEVELOPMENT.md).

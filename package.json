@@ -94,6 +94,33 @@
                 }
             },
             {
+                "command": "grok.addTerminalToContext",
+                "title": "Add to Context",
+                "category": "Grok",
+                "icon": {
+                    "light": "media/grok-light.svg",
+                    "dark": "media/grok-dark.svg"
+                }
+            },
+            {
+                "command": "grok.fixTerminal",
+                "title": "Fix",
+                "category": "Grok",
+                "icon": {
+                    "light": "media/grok-light.svg",
+                    "dark": "media/grok-dark.svg"
+                }
+            },
+            {
+                "command": "grok.explainTerminal",
+                "title": "Explain",
+                "category": "Grok",
+                "icon": {
+                    "light": "media/grok-light.svg",
+                    "dark": "media/grok-dark.svg"
+                }
+            },
+            {
                 "command": "grok.generateCommitMessage",
                 "title": "Generate Commit Message",
                 "category": "Grok",
@@ -149,6 +176,10 @@
             {
                 "id": "grok.contextMenu",
                 "label": "Grok"
+            },
+            {
+                "id": "grok.terminalContextMenu",
+                "label": "Grok"
             }
         ],
         "menus": {
@@ -167,6 +198,15 @@
                 },
                 {
                     "command": "grok.addToContext"
+                },
+                {
+                    "command": "grok.addTerminalToContext"
+                },
+                {
+                    "command": "grok.fixTerminal"
+                },
+                {
+                    "command": "grok.explainTerminal"
                 },
                 {
                     "command": "grok.generateCommitMessage"
@@ -219,6 +259,13 @@
                     "group": "1_modification"
                 }
             ],
+            "terminal/context": [
+                {
+                    "submenu": "grok.terminalContextMenu",
+                    "when": "terminalTextSelected",
+                    "group": "3_edit"
+                }
+            ],
             "scm/inputBox": [
                 {
                     "command": "grok.generateCommitMessage",
@@ -249,6 +296,20 @@
                 {
                     "command": "grok.addToContext",
                     "group": "1_actions@4"
+                }
+            ],
+            "grok.terminalContextMenu": [
+                {
+                    "command": "grok.fixTerminal",
+                    "group": "1_actions@1"
+                },
+                {
+                    "command": "grok.explainTerminal",
+                    "group": "1_actions@2"
+                },
+                {
+                    "command": "grok.addTerminalToContext",
+                    "group": "1_actions@3"
                 }
             ]
         },

@@ -1,4 +1,6 @@
 import {
+    commands,
+    env,
     languages,
     Range,
     Uri,
@@ -17,6 +19,7 @@ import {
 import { buildActionPrompt, type DiagnosticInput, type GrokAction, type LineRange } from '../core/buildFixPrompt'
 import { severityFromValue, type ActionPayload } from '../core/codeActionPlan'
 import { planContextAttach, type ContextAttach, type SelectionInput } from '../core/contextRef'
+import { planTerminalAskPrompt, planTerminalContextAttach, type TerminalAsk } from '../core/terminalContext'
 import { pickReusableGrokTerminal, type GrokTerminalReuseInfo } from '../core/grokTerminalReuse'
 import { resolveGrokPath, type ResolveGrokPathResult } from '../core/resolveGrokPath'
 import { planGrokShellLaunch, type ConfirmClose, type ShellLaunch } from '../core/shellLaunch'
@@ -171,7 +174,28 @@ export async function addToGrokContext(context: ExtensionContext): Promise<void>
         endCharacter: editor.selection.end.character + 1,
     }
     const attach: ContextAttach = planContextAttach(workspace.asRelativePath(editor.document.uri), selection)
+    await typeIntoGrok(context, attach)
+}
 
+export async function addTerminalToGrokContext(context: ExtensionContext): Promise<void> {
+    const attach: ContextAttach | undefined = planTerminalContextAttach(await readTerminalSelection())
+    if (!attach) {
+        void window.showErrorMessage('Select text in the terminal to use Grok.')
+        return
+    }
+    await typeIntoGrok(context, attach)
+}
+
+export async function runTerminalAsk(context: ExtensionContext, action: TerminalAsk): Promise<void> {
+    const prompt: string | undefined = planTerminalAskPrompt(action, await readTerminalSelection())
+    if (!prompt) {
+        void window.showErrorMessage('Select text in the terminal to use Grok.')
+        return
+    }
+    await openGrok(context, { mode: 'action', prompt })
+}
+
+async function typeIntoGrok(context: ExtensionContext, attach: ContextAttach): Promise<void> {
     let terminal: Terminal | undefined = findGrokTerminal()
     if (!terminal) {
         terminal = await openGrok(context, { mode: 'open', preserveFocus: true })
@@ -197,6 +221,41 @@ function sleep(ms: number): Promise<void> {
     return new Promise((resolve: (value: void) => void): void => {
         setTimeout(resolve, ms)
     })
+}
+
+async function readTerminalSelection(): Promise<string> {
+    const direct: string = terminalSelectionText(window.activeTerminal)
+    if (direct.trim() !== '') {
+        return direct
+    }
+    return copyTerminalSelection()
+}
+
+function terminalSelectionText(terminal: Terminal | undefined): string {
+    if (!terminal) {
+        return ''
+    }
+    try {
+        const selection: unknown = (terminal as Terminal & { selection?: unknown }).selection
+        return typeof selection === 'string' ? selection : ''
+    } catch {
+        return ''
+    }
+}
+
+async function copyTerminalSelection(): Promise<string> {
+    const previous: string = await env.clipboard.readText()
+    const marker: string = `\u0000grok-terminal-${Date.now()}`
+    await env.clipboard.writeText(marker)
+    try {
+        await commands.executeCommand('workbench.action.terminal.copySelection')
+    } catch {
+        await env.clipboard.writeText(previous)
+        return ''
+    }
+    const copied: string = await env.clipboard.readText()
+    await env.clipboard.writeText(previous)
+    return copied === marker ? '' : copied
 }
 
 function findGrokTerminal(): Terminal | undefined {
