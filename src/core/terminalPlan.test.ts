@@ -211,4 +211,18 @@ describe('terminalPlan', () => {
         assert.ok(!plan.shellArgs.includes('--always-approve'))
         assert.ok(!plan.shellArgs.includes('--yolo'))
     })
+
+    it('resumes a workspace session and drops a duplicate resume flag', () => {
+        const plan: TerminalPlan = planGrokTerminal({
+            mode: 'open',
+            grokPath: '/usr/bin/grok',
+            cwd: '/proj',
+            model: 'grok-4.7',
+            extraArgs: ['--resume', 'stale-id'],
+            resumeSessionId: '01a17ac8-8cd5-7700-914d-5fdbe29e92b9',
+        })
+
+        assert.deepEqual(plan.shellArgs, ['--model', 'grok-4.7', '--resume', '01a17ac8-8cd5-7700-914d-5fdbe29e92b9'])
+        assert.equal(plan.cwd, '/proj')
+    })
 })

@@ -135,7 +135,6 @@ describe('planCommitMessageArgs', () => {
             '1',
             '--no-subagents',
             '--disable-web-search',
-            '--exclude-workspace-context',
             '--verbatim',
             '--no-plan',
             '--system-prompt-override',
@@ -160,6 +159,12 @@ describe('planCommitMessageArgs', () => {
             '--effort',
             'high',
         ])
+    })
+
+    it('omits --exclude-workspace-context on the shell route', () => {
+        const args: string[] = planCommitMessageArgs({ promptFile: '/tmp/prompt.txt', effort: 'low' })
+
+        assert.equal(args.includes('--exclude-workspace-context'), false)
     })
 
     it('omits a default commit effort and a blank model', () => {

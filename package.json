@@ -101,6 +101,48 @@
                     "light": "media/grok-light.svg",
                     "dark": "media/grok-dark.svg"
                 }
+            },
+            {
+                "command": "grok.refreshSessions",
+                "title": "Refresh Sessions",
+                "category": "Grok",
+                "icon": "$(refresh)"
+            },
+            {
+                "command": "grok.resumeSession",
+                "title": "Resume Session",
+                "category": "Grok",
+                "icon": "$(debug-start)"
+            },
+            {
+                "command": "grok.deleteSession",
+                "title": "Remove Session",
+                "category": "Grok",
+                "icon": "$(trash)"
+            }
+        ],
+        "viewsContainers": {
+            "activitybar": [
+                {
+                    "id": "grok",
+                    "title": "Grok",
+                    "icon": "media/grok-sidebar.svg"
+                }
+            ]
+        },
+        "views": {
+            "grok": [
+                {
+                    "id": "grok.sessions",
+                    "name": "Sessions",
+                    "contextualTitle": "Grok sessions"
+                }
+            ]
+        },
+        "viewsWelcome": [
+            {
+                "view": "grok.sessions",
+                "contents": "No Grok sessions in this workspace yet.\n[Open Grok](command:grok.openInEditor)"
             }
         ],
         "submenus": [
@@ -128,6 +170,41 @@
                 },
                 {
                     "command": "grok.generateCommitMessage"
+                },
+                {
+                    "command": "grok.refreshSessions"
+                },
+                {
+                    "command": "grok.resumeSession",
+                    "when": "false"
+                },
+                {
+                    "command": "grok.deleteSession",
+                    "when": "false"
+                }
+            ],
+            "view/title": [
+                {
+                    "command": "grok.openInEditor",
+                    "when": "view == grok.sessions",
+                    "group": "navigation"
+                },
+                {
+                    "command": "grok.refreshSessions",
+                    "when": "view == grok.sessions",
+                    "group": "navigation"
+                }
+            ],
+            "view/item/context": [
+                {
+                    "command": "grok.resumeSession",
+                    "when": "view == grok.sessions && viewItem == grokSession",
+                    "group": "inline@1"
+                },
+                {
+                    "command": "grok.deleteSession",
+                    "when": "view == grok.sessions && viewItem == grokSession",
+                    "group": "inline@2"
                 }
             ],
             "editor/title": [

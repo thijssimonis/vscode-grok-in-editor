@@ -30,6 +30,8 @@ export type OpenGrokOptions = {
     mode: TerminalMode
     prompt?: string
     preserveFocus?: boolean
+    cwd?: string
+    resumeSessionId?: string
 }
 
 export async function openGrok(context: ExtensionContext, options: OpenGrokOptions): Promise<Terminal | undefined> {
@@ -54,7 +56,7 @@ export async function openGrok(context: ExtensionContext, options: OpenGrokOptio
         return undefined
     }
 
-    const cwd: string | undefined = resolveCwd(window.activeTextEditor?.document.uri)
+    const cwd: string | undefined = options.cwd ?? resolveCwd(window.activeTextEditor?.document.uri)
     if (!cwd) {
         void window.showErrorMessage('Open a folder or file so Grok has a working directory.')
         return undefined
@@ -75,6 +77,7 @@ export async function openGrok(context: ExtensionContext, options: OpenGrokOptio
         sandbox,
         disableWebSearch,
         noSubagents,
+        resumeSessionId: options.resumeSessionId,
         viewColumn: options.mode === 'action' ? fixViewColumn : 'active',
         preserveFocus,
     })

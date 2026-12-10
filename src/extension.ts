@@ -1,13 +1,42 @@
-import { CodeActionKind, commands, languages, type CancellationToken, type ExtensionContext } from 'vscode'
+import { CodeActionKind, commands, languages, type CancellationToken, type ExtensionContext, type Terminal } from 'vscode'
 import type { ActionPayload } from './core/codeActionPlan'
+import type { WorkspaceSession } from './core/workspaceSessions'
 import { GrokCodeActionProvider } from './vscode/codeActions'
+import { deleteSession } from './vscode/deleteSession'
 import { generateCommitMessage } from './vscode/generateCommitMessage'
 import { addToGrokContext, openGrok, runGrokAction } from './vscode/openGrok'
+import { GrokSessionProvider, sessionArgument } from './vscode/sessionView'
+import { GrokSessionTabs } from './vscode/sessionTabs'
 
 export function activate(context: ExtensionContext): void {
+    const sessions: GrokSessionProvider = new GrokSessionProvider()
+    const tabs: GrokSessionTabs = new GrokSessionTabs()
     context.subscriptions.push(
+        sessions,
+        tabs,
         commands.registerCommand('grok.openInEditor', async (): Promise<void> => {
             await openGrok(context, { mode: 'open' })
+        }),
+        commands.registerCommand('grok.refreshSessions', (): void => {
+            sessions.refresh()
+        }),
+        commands.registerCommand('grok.resumeSession', async (value: unknown): Promise<void> => {
+            const session: WorkspaceSession | undefined = sessionArgument(value)
+            if (!session) {
+                return
+            }
+            await tabs.showOrOpen(session.id, session.cwd, (): Promise<Terminal | undefined> =>
+                openGrok(context, { mode: 'open', cwd: session.cwd, resumeSessionId: session.id })
+            )
+        }),
+        commands.registerCommand('grok.deleteSession', async (value: unknown): Promise<void> => {
+            const session: WorkspaceSession | undefined = sessionArgument(value)
+            if (!session) {
+                return
+            }
+            await deleteSession(session, (): void => {
+                sessions.refresh()
+            })
         }),
         commands.registerCommand(
             'grok.fixWithGrok',

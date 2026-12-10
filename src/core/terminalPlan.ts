@@ -19,6 +19,7 @@ export type TerminalPlanInput = {
     sandbox?: string
     disableWebSearch?: boolean
     noSubagents?: boolean
+    resumeSessionId?: string
 }
 
 export type EditorViewColumn = 'Active' | 'Beside'
@@ -47,6 +48,8 @@ const VALUE_FLAGS: ReadonlySet<string> = new Set([
     '--permission-mode',
     '--sandbox',
     '--rules',
+    '-r',
+    '--resume',
 ])
 
 const EFFORT_LEVELS: ReadonlySet<string> = new Set(['low', 'medium', 'high', 'xhigh'])
@@ -110,6 +113,10 @@ function ownedFlags(input: TerminalPlanInput): ReadonlySet<string> {
     }
     if (input.noSubagents === true) {
         owned.add('--no-subagents')
+    }
+    if (trimmed(input.resumeSessionId) !== '') {
+        owned.add('-r')
+        owned.add('--resume')
     }
     return owned
 }
@@ -176,6 +183,10 @@ export function planGrokTerminal(input: TerminalPlanInput): TerminalPlan {
         ...dedicatedArgs(input),
         ...filterExtraArgs(input.extraArgs ?? [], ownedFlags(input)),
     ]
+    const resumeSessionId: string = trimmed(input.resumeSessionId)
+    if (resumeSessionId !== '') {
+        shellArgs.push('--resume', resumeSessionId)
+    }
     if (input.mode === 'action' && input.prompt) {
         shellArgs.push(input.prompt)
     }
