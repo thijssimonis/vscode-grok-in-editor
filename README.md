@@ -1,6 +1,6 @@
 # Grok in Editor
 
-Open the [Grok Build](https://x.ai/build) TUI as a normal editor tab — next to your files, not in the bottom panel or a sidebar. Fix, explain, or improve code from the command palette, the editor context menu, or the lightbulb.
+Open the [Grok Build](https://x.ai/build) TUI as a normal editor tab — next to your files, not in the bottom panel. Fix, explain, or improve code from the command palette, the editor context menu, or the lightbulb. The activity bar lists the Grok sessions for the folders open in this window.
 
 This extension is unofficial and free. It launches the Grok CLI you already have installed; it does not ship a model or an API key.
 
@@ -27,6 +27,7 @@ If VS Code was launched from the Dock or Finder and cannot see `grok`, either ad
 | Command                  | What it does                                                                                                                           |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
 | **Grok: Open in Editor** | Opens Grok as an editor tab and starts the TUI. A second run opens another Grok tab.                                                   |
+| **Grok sessions**        | Activity bar icon for this workspace. A green dot is a session that is still running. Click a row to resume it in an editor tab. If that session is already open, the click switches to its tab. The trash icon removes a session after you confirm. A running session has to be closed first. |
 | **Grok: Fix Code**       | Saves, then opens a new Grok tab asked to fix the current file, any squiggles, and the selected (or nearby) code.                      |
 | **Grok: Explain Code**   | Same, but asks Grok to explain the selected (or nearby) code.                                                                          |
 | **Grok: Improve Code**   | Same, but asks Grok to improve the selected (or nearby) code.                                                                          |

@@ -100,7 +100,6 @@ export function planCommitMessageArgs(input: CommitMessageArgsInput): string[] {
         '1',
         '--no-subagents',
         '--disable-web-search',
-        '--exclude-workspace-context',
         '--verbatim',
         '--no-plan',
         '--system-prompt-override',

@@ -22,6 +22,15 @@ const ACTIVATION_ENV_KEYS: Set<string> = new Set([
     'VSCODE_ENV_REPLACE',
     'VSCODE_ENV_PREPEND',
     'VSCODE_ENV_APPEND',
+    'VSCODE_PYTHON_BASH_ACTIVATE',
+    'VSCODE_PYTHON_ZSH_ACTIVATE',
+    'VSCODE_PYTHON_FISH_ACTIVATE',
+    'VSCODE_PYTHON_PWSH_ACTIVATE',
+    'VSCODE_PYTHON_CMD_ACTIVATE',
+    'VSCODE_BASH_ACTIVATE',
+    'VSCODE_ZSH_ACTIVATE',
+    'VSCODE_FISH_ACTIVATE',
+    'VSCODE_PWSH_ACTIVATE',
 ])
 
 function isActivationEnvKey(key: string): boolean {
@@ -51,5 +60,6 @@ export function buildGrokTerminalEnv(source: NodeJS.Dict<string> = process.env):
     }
     env.TERM = 'xterm-256color'
     env.COLORTERM = 'truecolor'
+    env.VSCODE_PYTHON_AUTOACTIVATE_GUARD = '1'
     return env
 }

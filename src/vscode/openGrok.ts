@@ -92,7 +92,7 @@ export async function openGrok(context: ExtensionContext, options: OpenGrokOptio
         shellArgs: launch.shellArgs,
         env: plan.env,
         strictEnv: plan.strictEnv,
-        hideFromUser: confirmClose === 'never',
+        hideFromUser: plan.hideFromUser,
         iconPath: {
             light: Uri.joinPath(context.extensionUri, 'media', 'grok-light.svg'),
             dark: Uri.joinPath(context.extensionUri, 'media', 'grok-dark.svg'),

@@ -30,7 +30,7 @@ bun install
 | `bun run test`    | Compiles, then runs `node --test` on `out/**/*.test.js`         |
 | `bun run package` | Compiles (`vscode:prepublish`) and builds a `.vsix` with `vsce` |
 
-Unit tests cover prompt building, path resolution, terminal planning, context-reference planning, code-action planning, and commit-message planning. They do not launch VS Code or the Grok TUI. Smoke the real UI in the Development Host: Open / Fix / Explain / Improve / Add to Context, the Source Control commit-message button, lightbulb with and without squiggles, missing CLI, unsaved file, `grok.cliPath`, model, effort, permission mode, screen mode, light and dark icons.
+Unit tests cover prompt building, path resolution, terminal planning, workspace session listing, context-reference planning, code-action planning, and commit-message planning. They do not launch VS Code or the Grok TUI. Smoke the real UI in the Development Host: the Grok activity bar (sessions for the open folders, resume, remove, refresh), Open / Fix / Explain / Improve / Add to Context, the Source Control commit-message button, lightbulb with and without squiggles, missing CLI, unsaved file, `grok.cliPath`, model, effort, permission mode, screen mode, light and dark icons.
 
 The commit-message button uses the proposed `scm/inputBox` menu. **Run Extension** passes `--enable-proposed-api=thijssimonis.grok-in-editor`, so the Grok icon shows on the commit message field. A normal install still shows it in the Source Control toolbar.
 
@@ -38,9 +38,9 @@ The commit-message button uses the proposed `scm/inputBox` menu. **Run Extension
 
 ```
 src/extension.ts          activation, command + code-action registration
-src/vscode/               VS Code adapters (terminals, editors, diagnostics)
-src/core/                 prompt, path, terminal, and code-action planning
-media/                    Marketplace icon + command / terminal icons
+src/vscode/               VS Code adapters (terminals, editors, diagnostics, session sidebar)
+src/core/                 prompt, path, terminal, session listing, and code-action planning
+media/                    Marketplace icon, command / terminal icons, activity bar icon
 out/                      compiled JavaScript (gitignored)
 ```
 

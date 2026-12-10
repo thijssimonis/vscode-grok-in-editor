@@ -19,6 +19,9 @@ describe('buildGrokTerminalEnv', () => {
             POETRY_ACTIVE: '1',
             PIPENV_ACTIVE: '1',
             PIXI_IN_SHELL: '1',
+            VSCODE_PYTHON_ZSH_ACTIVATE: 'source /proj/.venv/bin/activate',
+            VSCODE_PYTHON_BASH_ACTIVATE: 'source /proj/.venv/bin/activate',
+            VSCODE_ZSH_ACTIVATE: 'echo zsh',
             TERM: 'dumb',
         })
 
@@ -36,6 +39,10 @@ describe('buildGrokTerminalEnv', () => {
         assert.equal('POETRY_ACTIVE' in env, false)
         assert.equal('PIPENV_ACTIVE' in env, false)
         assert.equal('PIXI_IN_SHELL' in env, false)
+        assert.equal('VSCODE_PYTHON_ZSH_ACTIVATE' in env, false)
+        assert.equal('VSCODE_PYTHON_BASH_ACTIVATE' in env, false)
+        assert.equal('VSCODE_ZSH_ACTIVATE' in env, false)
+        assert.equal(env.VSCODE_PYTHON_AUTOACTIVATE_GUARD, '1')
         assert.equal(env.TERM, 'xterm-256color')
         assert.equal(env.COLORTERM, 'truecolor')
     })
