@@ -94,7 +94,10 @@ async function fillCommitMessage(repo: GitRepository, token?: CancellationToken)
         return
     }
 
-    const prompt: string = buildCommitMessagePrompt(changes)
+    const prompt: string = buildCommitMessagePrompt({
+        ...changes,
+        context: config.get<string>('commitContext', ''),
+    })
     const dir: string = await mkdtemp(path.join(tmpdir(), 'grok-commit-'))
     const promptFile: string = path.join(dir, 'prompt.txt')
     try {

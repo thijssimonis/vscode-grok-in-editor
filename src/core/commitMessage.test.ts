@@ -119,6 +119,30 @@ describe('buildCommitMessagePrompt', () => {
 
         assert.match(prompt, /There are no earlier commits/)
         assert.match(prompt, /Conventional Commits/)
+        assert.equal(prompt.includes('Extra context'), false)
+    })
+
+    it('adds extra context when the setting is not blank', () => {
+        const prompt: string = buildCommitMessagePrompt({
+            kind: 'staged',
+            log: 'feat: ask before closing a Grok tab',
+            diff: 'diff --git a/src/a.ts b/src/a.ts',
+            context: '  Mention the session sidebar.  ',
+        })
+
+        assert.match(prompt, /Extra context:\n\nMention the session sidebar\./)
+        assert.ok(prompt.indexOf('Extra context') < prompt.indexOf('Staged changes'))
+    })
+
+    it('drops extra context that is only whitespace', () => {
+        const prompt: string = buildCommitMessagePrompt({
+            kind: 'staged',
+            log: 'feat: ask before closing a Grok tab',
+            diff: 'diff --git a/src/a.ts b/src/a.ts',
+            context: ' \n\t ',
+        })
+
+        assert.equal(prompt.includes('Extra context'), false)
     })
 })
 

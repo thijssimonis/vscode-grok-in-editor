@@ -37,6 +37,7 @@ Also from the editor title bar, the Source Control icon, right-click **Grok**, t
 | `grok.effort` | `default` |
 | `grok.commitModel` | empty |
 | `grok.commitEffort` | `low` |
+| `grok.commitContext` | empty |
 | `grok.permissionMode` | `default` |
 | `grok.screenMode` | `default` |
 | `grok.rules` | empty |

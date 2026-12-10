@@ -17,6 +17,7 @@ export type CommitMessageInput = {
     diff: string
     log: string
     kind: CommitChangeKind
+    context?: string
 }
 
 export type CommitMessageArgsInput = {
@@ -28,6 +29,7 @@ export type CommitMessageArgsInput = {
 const COMMIT_EFFORT_LEVELS: ReadonlySet<string> = new Set(['low', 'medium', 'high', 'xhigh'])
 
 const DIFF_LIMIT: number = 20000
+const CONTEXT_LIMIT: number = 2000
 
 const PREAMBLE: RegExp = /^(here(?:'s| is)\b|sure[,:]|commit message[:.]|the commit message is[:.]?)/i
 
@@ -74,15 +76,18 @@ export function buildCommitMessagePrompt(input: CommitMessageInput): string {
             : `Match the style of these recent commit subjects. When they are one line, answer with one line and no body.\n\n${input.log}`
     const label: string =
         input.kind === 'staged' ? 'Staged changes' : input.kind === 'unstaged' ? 'Unstaged changes' : 'Untracked files'
-    return [
+    const lines: string[] = [
         'Write the git commit message for the changes below.',
         'Describe what the code does. Do not copy sentences from docs or the readme.',
         'Do not use tools. The changes are already included.',
         style,
-        `${label}:`,
-        input.diff,
-        'Reply with only the commit message.',
-    ].join('\n\n')
+    ]
+    const context: string = clipContext(input.context)
+    if (context !== '') {
+        lines.push(`Extra context:\n\n${context}`)
+    }
+    lines.push(`${label}:`, input.diff, 'Reply with only the commit message.')
+    return lines.join('\n\n')
 }
 
 export function planCommitMessageArgs(input: CommitMessageArgsInput): string[] {
@@ -153,6 +158,14 @@ function unquoteStatusPath(value: string): string {
         return value.slice(1, -1).replace(/\\"/g, '"').replace(/\\\\/g, '\\')
     }
     return value
+}
+
+function clipContext(context: string | undefined): string {
+    const text: string = context?.trim() ?? ''
+    if (text.length <= CONTEXT_LIMIT) {
+        return text
+    }
+    return text.slice(0, CONTEXT_LIMIT)
 }
 
 function clipDiff(diff: string): string {

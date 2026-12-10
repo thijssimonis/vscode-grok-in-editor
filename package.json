@@ -364,6 +364,12 @@
                     "default": "low",
                     "description": "Reasoning effort for Generate Commit Message, passed as --effort. low is the default and is passed. Set default to omit the flag. Does not change the effort for a new Grok tab."
                 },
+                "grok.commitContext": {
+                    "type": "string",
+                    "default": "",
+                    "editPresentation": "multiline",
+                    "description": "Extra instructions for Generate Commit Message, such as a ticket id or a constraint. Leave empty to omit. Does not change a new Grok tab."
+                },
                 "grok.permissionMode": {
                     "type": "string",
                     "enum": [
