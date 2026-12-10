@@ -17,6 +17,7 @@ import {
 import { buildActionPrompt, type DiagnosticInput, type GrokAction, type LineRange } from '../core/buildFixPrompt'
 import { severityFromValue, type ActionPayload } from '../core/codeActionPlan'
 import { planContextAttach, type ContextAttach, type SelectionInput } from '../core/contextRef'
+import { pickReusableGrokTerminal, type GrokTerminalReuseInfo } from '../core/grokTerminalReuse'
 import { resolveGrokPath, type ResolveGrokPathResult } from '../core/resolveGrokPath'
 import { planGrokShellLaunch, type ConfirmClose, type ShellLaunch } from '../core/shellLaunch'
 import { planGrokTerminal, type TerminalMode, type TerminalPlan } from '../core/terminalPlan'
@@ -25,6 +26,7 @@ const INSTALL_HINT: string =
     'Install Grok with: curl -fsSL https://x.ai/cli/install.sh | bash — or set grok.cliPath to the binary.'
 
 const NEW_TERMINAL_READY_MS: number = 1000
+const FOCUS_TERMINAL_DELAY_MS: number = 50
 
 export type OpenGrokOptions = {
     mode: TerminalMode
@@ -180,8 +182,15 @@ export async function addToGrokContext(context: ExtensionContext): Promise<void>
         await sleep(NEW_TERMINAL_READY_MS)
     }
 
-    terminal.show(true)
     terminal.sendText(attach.text, attach.shouldExecute)
+    focusGrokTerminal(terminal)
+}
+
+function focusGrokTerminal(terminal: Terminal): void {
+    terminal.show(false)
+    setTimeout((): void => {
+        terminal.show(false)
+    }, FOCUS_TERMINAL_DELAY_MS)
 }
 
 function sleep(ms: number): Promise<void> {
@@ -191,12 +200,20 @@ function sleep(ms: number): Promise<void> {
 }
 
 function findGrokTerminal(): Terminal | undefined {
-    const active: Terminal | undefined = window.activeTerminal
-    if (active?.name === 'Grok') {
-        return active
+    return pickReusableGrokTerminal(window.activeTerminal, window.terminals, grokTerminalReuseInfo)
+}
+
+function grokTerminalReuseInfo(terminal: Terminal): GrokTerminalReuseInfo {
+    const options: Terminal['creationOptions'] = terminal.creationOptions
+    const createdName: string =
+        'name' in options && typeof options.name === 'string' && options.name !== ''
+            ? options.name
+            : terminal.name
+    return {
+        name: createdName,
+        hideFromUser: 'hideFromUser' in options && options.hideFromUser === true,
+        strictEnv: 'strictEnv' in options && options.strictEnv === true,
     }
-    const grokTerminals: Terminal[] = window.terminals.filter((terminal: Terminal): boolean => terminal.name === 'Grok')
-    return grokTerminals.at(-1)
 }
 
 async function resolveEditor(uriString: string | undefined): Promise<TextEditor | undefined> {
